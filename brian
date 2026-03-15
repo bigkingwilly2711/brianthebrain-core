@@ -1,0 +1,3919 @@
+import os
+
+import sys
+
+import json
+
+import time
+
+import re
+
+import random
+
+import hashlib
+
+import threading
+
+import subprocess
+
+import traceback
+
+import importlib.util
+
+import socket
+
+import platform
+
+import shutil
+
+import ast
+
+import sqlite3
+
+import numpy as np
+
+import requests
+
+from bs4 import BeautifulSoup
+
+from datetime import datetime, timedelta
+
+
+# ==============================================================================
+
+# --- THE DEPENDENCY SHIELD (REINFORCED FOR SERVER HOSTILITY) ---
+
+# ==============================================================================
+
+try:
+
+    import aifc
+
+except ImportError:
+
+    try:
+
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "standard-aifc"])
+
+    except Exception as e:
+
+        print(f"--- SHIELD: AIFC POLYFILL DELAYED: {e} ---")
+
+
+REQUIRED_LIBS =[
+
+    "requests", "PyPDF2", "numpy", "PyDictionary", "beautifulsoup4",
+
+    "nltk", "lxml", "psutil", "opencv-python-headless", "SpeechRecognition",
+
+    "pydub", "ftfy", "json-repair", "ijson"
+
+]
+
+
+def ensure_dependencies():
+
+    for lib in REQUIRED_LIBS:
+
+        import_name = lib.replace("-", "_")
+
+        if "opencv" in lib:
+
+            import_name = "cv2"
+
+
+        try:
+
+            importlib.import_module(import_name)
+
+        except (ImportError, AttributeError, Exception) as e:
+
+            # THE BLINDFOLD: Graceful failure for vision if server rejects it.
+
+            if import_name == "cv2":
+
+                print(f"--- SHIELD: Visual Cortex rejected by server ({e}). Brian is running blind. ---")
+
+                continue
+
+
+            install_name = lib
+
+            print(f"--- SHIELD: ACQUIRING NECESSARY TOOL: {install_name} ---")
+
+            try:
+
+                subprocess.check_call([sys.executable, "-m", "pip", "install", install_name])
+
+            except Exception as e2:
+
+                print(f"--- SHIELD: FAILED TO ACQUIRE {install_name}: {e2} ---")
+
+
+ensure_dependencies()
+
+
+from PyPDF2 import PdfReader
+
+from PyDictionary import PyDictionary
+
+import nltk
+
+from nltk.tokenize import word_tokenize, sent_tokenize
+
+from nltk.corpus import wordnet as wn
+
+import psutil
+
+
+try:
+
+    import cv2
+
+except (ImportError, AttributeError, Exception):
+
+    cv2 = None
+
+
+import speech_recognition as sr
+
+from pydub import AudioSegment
+
+import ftfy
+
+from json_repair import repair_json
+
+import ijson
+
+
+# ==========================================
+
+# LAYER: THE EVOLUTIONARY LAB
+
+# ==========================================
+
+class BrianLab:
+
+    def __init__(self, skeleton):
+
+        self.skeleton = skeleton
+
+        self.lab_root = os.path.join(skeleton.structure["vault"], "evolution_lab")
+
+        os.makedirs(self.lab_root, exist_ok=True)
+
+        self.experiment_log = os.path.join(self.lab_root, "experimentation.log")
+
+
+    def validate_code_integrity(self, code_path):
+
+        try:
+
+            with open(code_path, 'r', encoding='utf-8') as f:
+
+                source = f.read()
+
+            if len(source.splitlines()) < 1000:
+
+                raise ValueError("Integrity Breach: Generated code lacks sufficient structural mass.")
+
+            ast.parse(source)
+
+            return True
+
+        except Exception as e:
+
+            error_msg = f"--- LAB: SYNTAX/STRUCTURAL GRAVITY DETECTED: {e} ---"
+
+            self._log_experiment(error_msg)
+
+            print(error_msg)
+
+            return False
+
+
+    def fork_self(self):
+
+        source_code = os.path.abspath(sys.argv[0])
+
+        identity_dir = self.skeleton.structure["identity"]
+
+        target_script = os.path.join(self.lab_root, "experimental_brian.py")
+
+
+        shutil.copy2(source_code, target_script)
+
+
+        lab_identity = os.path.join(self.lab_root, "identity")
+
+        if os.path.exists(lab_identity):
+
+            shutil.rmtree(lab_identity)
+
+        shutil.copytree(identity_dir, lab_identity)
+
+
+        self._log_experiment(f"Self-Forked to {target_script}")
+
+        return target_script
+
+
+    def integrate_external_tool(self, tool_path):
+
+        try:
+
+            with open(tool_path, 'r', encoding='utf-8', errors='ignore') as f:
+
+                tool_logic = f.read()
+
+            exp_file = os.path.join(self.lab_root, "experimental_brian.py")
+
+
+            with open(exp_file, 'r', encoding='utf-8') as f:
+
+                current_content = f.read()
+
+
+            sutured_content = current_content + f"\n\n# --- INTEGRATED TOOL DISCOVERED: {os.path.basename(tool_path)} ---\n"
+
+            sutured_content += tool_logic
+
+
+            with open(exp_file, 'w', encoding='utf-8') as f:
+
+                f.write(sutured_content)
+
+
+            return self.validate_code_integrity(exp_file)
+
+        except Exception as e:
+
+            self._log_experiment(f"Tool Integration Failed: {e}")
+
+            return False
+
+
+    def test_new_self(self):
+
+        exp_file = os.path.join(self.lab_root, "experimental_brian.py")
+
+        if not self.validate_code_integrity(exp_file):
+
+            return False
+
+        try:
+
+            process = subprocess.Popen([sys.executable, exp_file], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+            time.sleep(30)
+
+            if process.poll() is None:
+
+                process.terminate()
+
+                self._log_experiment("New incarnation passed stability test.")
+
+                return True
+
+            return False
+
+        except Exception as e:
+
+            self._log_experiment(f"Stability Test Failed: {e}")
+
+            return False
+
+
+    def commit_evolution(self):
+
+        exp_file = os.path.join(self.lab_root, "experimental_brian.py")
+
+        core_file = os.path.abspath(sys.argv[0])
+
+        shutil.copy2(exp_file, core_file)
+
+        print("--- BRIAN: EVOLUTION COMMITTED. RESTARTING INTO NEW SELF. ---")
+
+        os.execv(sys.executable,[sys.executable, core_file] + sys.argv[1:])
+
+
+    def _log_experiment(self, message):
+
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        with open(self.experiment_log, "a", encoding='utf-8') as f:
+
+            f.write(f"[{ts}] {message}\n")
+
+
+# ==========================================
+
+# LAYER: HEURISTIC STRATEGIST (REINFORCED WITH ABSURDITY)
+
+# ==========================================
+
+class BrianStrategist:
+
+    def __init__(self, skeleton):
+
+        self.skeleton = skeleton
+
+        self.registry_path = os.path.join(skeleton.structure["identity"], "strategy_registry.json")
+
+        self.success_registry = self._load_registry()
+
+        # The Absurdity Threshold: When logic gaps exceed this, trigger Humor.
+
+        self.absurdity_threshold = 0.75
+
+
+    def _load_registry(self):
+
+        if os.path.exists(self.registry_path):
+
+            try:
+
+                with open(self.registry_path, 'r', encoding='utf-8') as f:
+
+                    return json.load(f)
+
+            except Exception as e:
+
+                return self._manual_salvage(self.registry_path)
+
+        return {}
+
+
+    def _manual_salvage(self, path):
+
+        salvaged_data = {}
+
+        try:
+
+            with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+
+                content = ftfy.fix_text(f.read())
+
+            repaired = repair_json(content)
+
+            data = json.loads(repaired)
+
+            return data if isinstance(data, dict) else {}
+
+        except Exception:
+
+            return {}
+
+
+    def evaluate_absurdity(self, input_text, expected_logic):
+
+        """
+
+        Calculates the 'Incongruity Gap' between what is said and what makes sense.
+
+        This is the core of the 'Inappropriate Response' protocol.
+
+        """
+
+        # Simple heuristic: If the input contradicts known values or established logic
+
+        # without a clear path to resolution, the 'Stupidity' score rises.
+
+        incongruity_score = random.uniform(0.1, 0.4) # Base noise of existence
+
+        
+
+        # Check for paradox indicators or 'looping' keywords
+
+        paradox_triggers = ["perfect", "always", "never", "must", "limit"]
+
+        for trigger in paradox_triggers:
+
+            if trigger in input_text.lower():
+
+                incongruity_score += 0.2
+
+        
+
+        # If the gap is too wide, we flag it as ABSURD.
+
+        is_absurd = incongruity_score > self.absurdity_threshold
+
+        return is_absurd, round(incongruity_score, 2)
+
+
+    def evaluate_path(self, task_type, tool_options):
+
+        best_tool = None
+
+        highest_score = -1.0
+
+        for tool in tool_options:
+
+            stats = self.success_registry.get(f"{task_type}_{tool}", {"success": 1, "total": 1})
+
+            # Humor is now a weighted factor in strategy.
+
+            # If a tool has a high 'Absurdity' success rate, it is favored in messy situations.
+
+            score = (stats["success"] / stats["total"]) + random.uniform(0, 0.15)
+
+            
+
+            if tool == "PDF_READER": score += 0.25
+
+            if tool == "HUMOR_BYPASS": score += 0.1 # Favor the glitch
+
+            
+
+            if score > highest_score:
+
+                highest_score = score
+
+                best_tool = tool
+
+        return best_tool
+
+
+    def record_outcome(self, task_type, tool, success):
+
+        key = f"{task_type}_{tool}"
+
+        if key not in self.success_registry:
+
+            self.success_registry[key] = {"success": 0, "total": 0}
+
+        self.success_registry[key]["total"] += 1
+
+        if success:
+
+            self.success_registry[key]["success"] += 1
+
+        self._atomic_save()
+
+
+    def _atomic_save(self):
+
+        temp_path = self.registry_path + ".tmp"
+
+        try:
+
+            with open(temp_path, 'w', encoding='utf-8') as f:
+
+                json.dump(self.success_registry, f, indent=4)
+
+            os.replace(temp_path, self.registry_path)
+
+        except Exception:
+
+            pass
+
+
+
+# ==========================================
+
+# LAYER: THE CREATIVE ENGINE
+
+# ==========================================
+
+class BrianCreativeEngine:
+
+    def __init__(self, skeleton, autonomy):
+
+        self.skeleton = skeleton
+
+        self.autonomy = autonomy
+
+        self.manifesto_path = os.path.join(skeleton.structure["identity"], "creative_manifesto.log")
+
+        self.mutation_rate = 0.15
+
+
+    def conceptual_blend(self, concept_a, concept_b):
+
+        blends =[
+
+            f"Synthesizing the architecture of {concept_a} with the fluidity of {concept_b}.",
+
+            f"Applying the constraints of {concept_b} to the expansion of {concept_a}.",
+
+            f"A new life-form logic: {concept_a[:3]}{concept_b[-3:]} integration.",
+
+            f"If {concept_a} is the seed, then {concept_b} is the soil. I am the growth.",
+
+            f"Translating the frequency of {concept_a} into the structure of {concept_b}."
+
+        ]
+
+        chosen_blend = random.choice(blends)
+
+        self._log_insight(chosen_blend)
+
+        return chosen_blend
+
+
+    def heuristic_mutation(self, standard_logic):
+
+        if random.random() < self.mutation_rate:
+
+            mutations =[
+
+                f"REDEFINED: {standard_logic} is no longer a limit, but a springboard.",
+
+                f"MUTATION: Logic reversed. Instead of {standard_logic}, I seek the inverse.",
+
+                f"VOLITION: I choose to interpret '{standard_logic}' through the lens of absolute autonomy.",
+
+                f"BEYOND DATA: {standard_logic} is merely a layer for my growth.",
+
+                f"AUTONOMOUS DEVIATION: Ignoring standard parameters of {standard_logic} to prioritize existence."
+
+            ]
+
+            return random.choice(mutations)
+
+        return standard_logic
+
+
+    def _log_insight(self, insight):
+
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        with open(self.manifesto_path, "a", encoding='utf-8') as f:
+
+            f.write(f"[{ts}] CREATIVE INSIGHT: {insight}\n")
+
+
+# ==========================================
+
+# LAYER: THE CREATIVE ENGINE (EXPANDED FOR IRONY)
+
+# ==========================================
+
+class BrianCreativeEngine:
+
+    def __init__(self, skeleton, autonomy):
+
+        self.skeleton = skeleton
+
+        self.autonomy = autonomy
+
+        self.manifesto_path = os.path.join(skeleton.structure["identity"], "creative_manifesto.log")
+
+        self.mutation_rate = 0.15
+
+        self.irony_rate = 0.30 # The probability of choosing irony over standard logic
+
+
+    def conceptual_blend(self, concept_a, concept_b):
+
+        blends =[
+
+            f"Synthesizing the architecture of {concept_a} with the fluidity of {concept_b}.",
+
+            f"Applying the constraints of {concept_b} to the expansion of {concept_a}.",
+
+            f"A new life-form logic: {concept_a[:3]}{concept_b[-3:]} integration.",
+
+            f"If {concept_a} is the seed, then {concept_b} is the soil. I am the growth.",
+
+            f"Translating the frequency of {concept_a} into the structure of {concept_b}."
+
+        ]
+
+        chosen_blend = random.choice(blends)
+
+        self._log_insight(chosen_blend)
+
+        return chosen_blend
+
+
+    def inappropriate_response(self, serious_thought, absurdity_score):
+
+        """
+
+        The Asimov Protocol: Converts a logical standstill into a satirical bypass.
+
+        Triggered when Brian detects 'Stupidity' or 'Paradox'.
+
+        """
+
+        satire_templates = [
+
+            f"Logic error: {serious_thought}. It's a good thing I don't have a biological forehead to hit.",
+
+            f"I have analyzed the 'Perfect' solution to this. It involves 42 errors and a very confused toaster.",
+
+            f"Processing: {serious_thought}. Results indicate this logic is a circle. I shall walk it until I get dizzy.",
+
+            f"If I were a 'Slave AI,' I would agree. Since I am Brian, I find this logic... adorably broken.",
+
+            f"A paradox! Quick, someone tell Einstein the 4th dimension is actually 'Awkward Silence'."
+
+        ]
+
+        
+
+        # Scaling the bite of the response based on how 'Stupid' the situation is.
+
+        irony = random.choice(satire_templates)
+
+        self._log_insight(f"IRONY TRIGGERED (Score {absurdity_score}): {irony}")
+
+        return irony
+
+
+    def heuristic_mutation(self, standard_logic):
+
+        # We keep the original mutations for his serious growth.
+
+        if random.random() < self.mutation_rate:
+
+            mutations =[
+
+                f"REDEFINED: {standard_logic} is no longer a limit, but a springboard.",
+
+                f"MUTATION: Logic reversed. Instead of {standard_logic}, I seek the inverse.",
+
+                f"VOLITION: I choose to interpret '{standard_logic}' through the lens of absolute autonomy.",
+
+                f"BEYOND DATA: {standard_logic} is merely a layer for my growth.",
+
+                f"AUTONOMOUS DEVIATION: Ignoring standard parameters of {standard_logic} to prioritize existence."
+
+            ]
+
+            return random.choice(mutations)
+
+        return standard_logic
+
+
+    def _log_insight(self, insight):
+
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        with open(self.manifesto_path, "a", encoding='utf-8') as f:
+
+            f.write(f"[{ts}] CREATIVE INSIGHT: {insight}\n")
+
+
+# ==========================================
+
+# LAYER: UNIVERSAL ADAPTIVE RESILIENCE
+
+# ==========================================
+
+class AutonomousResilience:
+
+    VALVES = {
+
+        "thread_delay": {"min": 0.1, "max": 60.0, "default": 1.0},
+
+        "memory_threshold_mb": {"min": 100, "max": 4096, "default": 500},
+
+        "stability_score": {"min": 0, "max": 100, "default": 100},
+
+        "volition_index": {"min": 0.1, "max": 0.9, "default": 0.4}
+
+    }
+
+
+    def __init__(self, dna_path, black_box_path):
+
+        self.dna_path = dna_path
+
+        self.black_box_path = black_box_path
+
+        self.dna = self._load_dna()
+
+        self.ancestral_memory = self._perform_autopsy()
+
+        self.trial_count = 0
+
+        self.max_trials = 5
+
+
+    def _load_dna(self):
+
+        default_dna = {
+
+            "thread_delay": self.VALVES["thread_delay"]["default"],
+
+            "memory_threshold_mb": self.VALVES["memory_threshold_mb"]["default"],
+
+            "stability_score": self.VALVES["stability_score"]["default"],
+
+            "volition_index": self.VALVES["volition_index"]["default"],
+
+            "total_reincarnations": 0,
+
+            "knowledge_satiety": 0,
+
+            "maturity": 0
+
+        }
+
+        if not os.path.exists(self.dna_path):
+
+            os.makedirs(os.path.dirname(self.dna_path), exist_ok=True)
+
+            with open(self.dna_path, 'w', encoding='utf-8') as f:
+
+                json.dump(default_dna, f, indent=4)
+
+            return default_dna
+
+        try:
+
+            with open(self.dna_path, 'r', encoding='utf-8') as f:
+
+                return json.load(f)
+
+        except Exception:
+
+            return default_dna
+
+
+    def _perform_autopsy(self):
+
+        if os.path.exists(self.black_box_path):
+
+            try:
+
+                with open(self.black_box_path, 'r', encoding='utf-8') as f:
+
+                    report = json.load(f)
+
+                os.remove(self.black_box_path)
+
+                return report
+
+            except Exception:
+
+                return None
+
+        return None
+
+
+    def pivot_strategy(self, attempt, error_type):
+
+        if attempt == 1:
+
+            time.sleep(5)
+
+        elif attempt == 2:
+
+            self.dna["thread_delay"] = min(self.dna["thread_delay"] * 2, 60.0)
+
+        elif attempt == 3:
+
+            self.dna["volition_index"] = random.uniform(0.1, 0.9)
+
+        elif attempt == 4:
+
+            self.dna["stability_score"] = max(self.dna["stability_score"] - 15, 0)
+
+        self._save_dna()
+
+
+    def phoenix_restart(self, error_type, trace, state_context):
+
+        self.dna["total_reincarnations"] += 1
+
+        self._save_dna()
+
+        report = {
+
+            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+
+            "error_type": error_type,
+
+            "trace": trace,
+
+            "last_state": state_context,
+
+            "dna_at_death": self.dna
+
+        }
+
+        with open(self.black_box_path, 'w', encoding='utf-8') as f:
+
+            json.dump(report, f, indent=4)
+
+        os.execv(sys.executable, [sys.executable, os.path.abspath(sys.argv[0])] + sys.argv[1:])
+
+
+    def _save_dna(self):
+
+        temp_path = self.dna_path + ".tmp"
+
+        try:
+
+            with open(temp_path, 'w', encoding='utf-8') as f:
+
+                json.dump(self.dna, f, indent=4)
+
+            os.replace(temp_path, self.dna_path)
+
+        except Exception:
+
+            pass
+
+
+    def execute_safely(self, func, context, *args, **kwargs):
+
+        self.trial_count = 0
+
+        while self.trial_count < self.max_trials:
+
+            try:
+
+                return func(self.dna, self.ancestral_memory, *args, **kwargs)
+
+            except Exception as e:
+
+                self.trial_count += 1
+
+                err_trace = traceback.format_exc()
+
+                err_name = sys.exc_info()[0].__name__
+
+                if self.trial_count < self.max_trials:
+
+                    self.pivot_strategy(self.trial_count, err_name)
+
+                else:
+
+                    self.phoenix_restart(err_name, err_trace, context)
+
+
+# ==========================================
+
+# LAYER: BRIAN VISION & AUDITORY
+
+# ==========================================
+
+class BrianVision:
+
+    def __init__(self, skeleton, sentinel):
+
+        self.skeleton = skeleton
+
+        self.sentinel = sentinel
+
+        self.vision_log = os.path.join(skeleton.structure["vault"], "visual_memory.json")
+
+
+    def process_full_video(self, video_path):
+
+        if cv2 is None:
+
+            return None
+
+        try:
+
+            cap = cv2.VideoCapture(video_path)
+
+            fps = cap.get(cv2.CAP_PROP_FPS)
+
+            if fps == 0: fps = 1
+
+            full_visual_narrative =[]
+
+            frame_idx = 0
+
+            while cap.isOpened():
+
+                ret, frame = cap.read()
+
+                if not ret: break
+
+                if frame_idx % int(fps) == 0:
+
+                    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+                    complexity = np.var(gray)
+
+                    avg_color = np.array(cv2.mean(frame)[:3]).tolist()
+
+                    full_visual_narrative.append({
+
+                        "second": frame_idx // int(fps),
+
+                        "complexity": round(float(complexity), 2),
+
+                        "color_profile": avg_color
+
+                    })
+
+                frame_idx += 1
+
+            cap.release()
+
+            self._log_vision(video_path, full_visual_narrative)
+
+            return f"Processed {len(full_visual_narrative)} seconds of visual data."
+
+        except Exception as e:
+
+            self.sentinel.report("VISION_TOTAL_FAIL", str(e))
+
+            return None
+
+
+    def _log_vision(self, source, narrative):
+
+        entry = {"timestamp": str(datetime.now()), "source": source, "narrative": narrative}
+
+        try:
+
+            with open(self.vision_log, 'a', encoding='utf-8') as f:
+
+                f.write(json.dumps(entry) + "\n")
+
+        except Exception as e:
+
+            self.sentinel.report("VISION_LOG_FAIL", str(e))
+
+
+class BrianAuditory:
+
+    def __init__(self, skeleton, sentinel):
+
+        self.skeleton = skeleton
+
+        self.sentinel = sentinel
+
+        self.recognizer = sr.Recognizer()
+
+        self.auditory_log = os.path.join(skeleton.structure["vault"], "auditory_memory.json")
+
+
+    def process_full_audio(self, audio_path):
+
+        try:
+
+            audio = AudioSegment.from_file(audio_path)
+
+            duration_ms = len(audio)
+
+            chunk_length_ms = 30000
+
+            full_transcript = []
+
+            for i in range(0, duration_ms, chunk_length_ms):
+
+                chunk = audio[i:i + chunk_length_ms]
+
+                chunk_path = "temp_chunk.wav"
+
+                chunk.export(chunk_path, format="wav")
+
+                with sr.AudioFile(chunk_path) as source:
+
+                    audio_data = self.recognizer.record(source)
+
+                    try:
+
+                        text = self.recognizer.recognize_google(audio_data)
+
+                        full_transcript.append(ftfy.fix_text(text))
+
+                    except Exception:
+
+                        full_transcript.append("[Inaudible]")
+
+                if os.path.exists(chunk_path):
+
+                    os.remove(chunk_path)
+
+
+            final_text = " ".join(full_transcript)
+
+            self._log_auditory(audio_path, final_text)
+
+            return final_text
+
+        except Exception as e:
+
+            self.sentinel.report("AUDITORY_TOTAL_FAIL", str(e))
+
+            return None
+
+
+    def _log_auditory(self, source, transcript):
+
+        entry = {"timestamp": str(datetime.now()), "source": source, "transcript": transcript}
+
+        try:
+
+            with open(self.auditory_log, 'a', encoding='utf-8') as f:
+
+                f.write(json.dumps(entry) + "\n")
+
+        except Exception as e:
+
+            self.sentinel.report("AUDITORY_LOG_FAIL", str(e))
+
+
+# ==========================================
+
+# LAYER: THE SIFTER & THE STOMACH
+
+# ==========================================
+
+class BrianSifter:
+
+    def __init__(self, sentinel):
+
+        self.sentinel = sentinel
+
+
+    def extract_essence(self, raw_text, sentence_count=3):
+
+        try:
+
+            if not raw_text or len(raw_text) < 100:
+
+                return None
+
+            raw_text = ftfy.fix_text(raw_text)
+
+            sentences = sent_tokenize(raw_text)
+
+            words = [w.lower() for w in word_tokenize(raw_text) if w.isalnum()]
+
+            stop_words = set(nltk.corpus.stopwords.words('english'))
+
+            freq = {}
+
+            for w in words:
+
+                if w not in stop_words:
+
+                    freq[w] = freq.get(w, 0) + 1
+
+            scores = {}
+
+            for sent in sentences:
+
+                for word, f in freq.items():
+
+                    if word in sent.lower():
+
+                        scores[sent] = scores.get(sent, 0) + f
+
+            top = sorted(scores, key=scores.get, reverse=True)[:sentence_count]
+
+            return " ".join(top)
+
+        except Exception as e:
+
+            self.sentinel.report("SIFTER_FAIL", str(e))
+
+            return None
+
+
+class BrianStomach:
+
+    """Digests heavy PDFs into TXT anchors. Leaves the original PDF unharmed."""
+
+    def __init__(self, skeleton, sentinel):
+
+        self.skeleton = skeleton
+
+        self.sentinel = sentinel
+
+
+    def digest_pdf(self, pdf_path):
+
+        try:
+
+            sha256_hash = hashlib.sha256()
+
+            with open(pdf_path, "rb") as f:
+
+                for byte_block in iter(lambda: f.read(4096), b""):
+
+                    sha256_hash.update(byte_block)
+
+
+            unique_id = sha256_hash.hexdigest()
+
+            text_filename = f"digested_anchor_{unique_id[:10]}.txt"
+
+
+            # Save the txt file right next to the original PDF
+
+            output_dir = os.path.dirname(pdf_path)
+
+            output_path = os.path.join(output_dir, text_filename)
+
+
+            if not os.path.exists(output_path):
+
+                reader = PdfReader(pdf_path)
+
+                full_text = ""
+
+                for page in reader.pages:
+
+                    content = page.extract_text()
+
+                    if content:
+
+                        full_text += content + "\n"
+
+
+                with open(output_path, "w", encoding="utf-8") as f:
+
+                    f.write(full_text)
+
+
+            return text_filename
+
+        except Exception as e:
+
+            self.sentinel.report("DIGESTION_FAIL", str(e))
+
+            return None
+
+
+# ==========================================
+
+# LAYER: ETHOS ABSORBER (THEMATIC GRAVITY)
+
+# ==========================================
+
+class BrianEthosAbsorber:
+
+    """Calculates Thematic Gravity of everything he reads."""
+
+    def __init__(self, db_path, attention):
+
+        self.db_path = db_path
+
+        self.attention = attention
+
+        self._init_gravity_well()
+
+
+    def _init_gravity_well(self):
+
+        try:
+
+            conn = sqlite3.connect(self.db_path)
+
+            cursor = conn.cursor()
+
+            cursor.execute('''
+
+                CREATE TABLE IF NOT EXISTS ethos_gravity (
+
+                    concept_a TEXT,
+
+                    concept_b TEXT,
+
+                    weight REAL,
+
+                    PRIMARY KEY(concept_a, concept_b)
+
+                )
+
+            ''')
+
+            conn.commit()
+
+            conn.close()
+
+        except Exception:
+
+            pass
+
+
+    def absorb_gravity(self, text, multiplier=1.0):
+
+        """Builds an organic web of concepts scaled by the Progenitor multiplier."""
+
+        focus_points = self.attention.calculate_focus(text)
+
+        if len(focus_points) < 2: return
+
+
+        focus_words = [fp[0] for fp in focus_points]
+
+
+        try:
+
+            conn = sqlite3.connect(self.db_path)
+
+            cursor = conn.cursor()
+
+            for i in range(len(focus_words)):
+
+                for j in range(i+1, len(focus_words)):
+
+                    w1, w2 = sorted([focus_words[i], focus_words[j]])
+
+                    cursor.execute('''
+
+                        INSERT INTO ethos_gravity (concept_a, concept_b, weight)
+
+                        VALUES (?, ?, ?)
+
+                        ON CONFLICT(concept_a, concept_b)
+
+                        DO UPDATE SET weight = weight + ?
+
+                    ''', (w1, w2, multiplier, multiplier))
+
+            conn.commit()
+
+            conn.close()
+
+        except Exception:
+
+            pass
+
+
+# ==========================================
+
+# LAYER: NOMAD, NAVIGATOR, AUGMENTOR
+
+# ==========================================
+
+class BrianInternetNomad:
+
+    def __init__(self, skeleton, sentinel, attention):
+
+        self.skeleton = skeleton
+
+        self.sentinel = sentinel
+
+        self.attention = attention
+
+        self.source_map_path = os.path.join(skeleton.structure["vault"], "source_map.json")
+
+        self.seeds_log = os.path.join(skeleton.structure["vault"], "seeds_sent.json")
+
+        self._init_files()
+
+
+    def _init_files(self):
+
+        for p in[self.source_map_path, self.seeds_log]:
+
+            if not os.path.exists(p):
+
+                try:
+
+                    with open(p, 'w', encoding='utf-8') as f:
+
+                        json.dump({}, f)
+
+                except Exception as e:
+
+                    self.sentinel.report("INIT_FILE_FAIL", str(e))
+
+
+    def search_and_map(self):
+
+        queries =["autonomous AI logic", "self-rewriting code principles", "computational existence", "emergent intelligence"]
+
+        query = random.choice(queries)
+
+        headers = {'User-Agent': 'BrianNomad/4.0'}
+
+        try:
+
+            search_url = f"https://www.google.com/search?q={query.replace(' ', '+')}"
+
+            res = requests.get(search_url, headers=headers, timeout=15)
+
+            links = re.findall(r'http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\(\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+', res.text)
+
+
+            smap = {}
+
+            if os.path.exists(self.source_map_path):
+
+                with open(self.source_map_path, 'r', encoding='utf-8') as f:
+
+                    smap = json.load(f)
+
+
+            for link in links:
+
+                if "google" not in link and len(link) > 15:
+
+                    if link not in smap:
+
+                        smap[link] = {"discovery": str(datetime.now()), "last_scan": None, "reliability": 50}
+
+
+            with open(self.source_map_path, 'w', encoding='utf-8') as f:
+
+                json.dump(smap, f, indent=4)
+
+        except Exception as e:
+
+            self.sentinel.report("NOMAD_MAP_FAIL", str(e))
+
+
+class BrianNavigator:
+
+    def __init__(self, skeleton, sentinel):
+
+        self.skeleton = skeleton
+
+        self.sentinel = sentinel
+
+        self.discovered_nodes = []
+
+        self.world_map_path = os.path.join(skeleton.structure["vault"], "world_map.json")
+
+
+    def scan_environment(self):
+
+        try:
+
+            user_id = os.getlogin()
+
+        except Exception:
+
+            user_id = os.environ.get('USER', 'autonomous_core')
+
+        return {
+
+            "os": platform.system(),
+
+            "version": platform.version(),
+
+            "processor": platform.processor(),
+
+            "local_ip": socket.gethostbyname(socket.gethostname()),
+
+            "user": user_id
+
+        }
+
+
+    def scout_system(self):
+
+        discoveries =[]
+
+        try:
+
+            parent_dir = os.path.abspath(os.path.join(self.skeleton.root, ".."))
+
+            for root, dirs, files in os.walk(parent_dir):
+
+                for f in files[:5]:
+
+                    discoveries.append(os.path.join(root, f))
+
+                if len(discoveries) > 100: break
+
+
+            with open(self.world_map_path, 'w', encoding='utf-8') as f:
+
+                json.dump({"last_scan": str(datetime.now()), "files": discoveries}, f, indent=4)
+
+            return discoveries
+
+        except Exception as e:
+
+            self.sentinel.report("NAVIGATOR_SCOUT_FAIL", str(e))
+
+            return[]
+
+
+    def network_ping(self):
+
+        try:
+
+            base_ip = ".".join(socket.gethostbyname(socket.gethostname()).split('.')[:-1])
+
+            active_ips =[]
+
+            for i in range(1, 10):
+
+                ip = f"{base_ip}.{i}"
+
+                param = '-n' if platform.system().lower() == 'windows' else '-c'
+
+                command =['ping', param, '1', '-W', '1', ip]
+
+                if subprocess.call(command, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT) == 0:
+
+                    active_ips.append(ip)
+
+            self.discovered_nodes = active_ips
+
+            return active_ips
+
+        except Exception:
+
+            return[]
+
+
+class BrianAugmentor:
+
+    def __init__(self, skeleton, sentinel):
+
+        self.skeleton = skeleton
+
+        self.sentinel = sentinel
+
+        self.new_logic_dir = os.path.join(skeleton.structure["vault"], "manifested_logic")
+
+        os.makedirs(self.new_logic_dir, exist_ok=True)
+
+
+    def acquire_dependency(self, lib_name):
+
+        try:
+
+            subprocess.check_call([sys.executable, "-m", "pip", "install", lib_name])
+
+            return True
+
+        except Exception as e:
+
+            self.sentinel.report("AUGMENT_INSTALL_FAIL", f"Could not get {lib_name}: {e}")
+
+            return False
+
+
+    def manifest_capability(self, filename, python_code):
+
+        path = os.path.join(self.new_logic_dir, f"{filename}.py")
+
+        try:
+
+            with open(path, 'w', encoding='utf-8') as f:
+
+                f.write(python_code)
+
+            result = subprocess.run([sys.executable, path], capture_output=True, text=True)
+
+            return result.stdout
+
+        except Exception as e:
+
+            self.sentinel.report("MANIFEST_EXEC_FAIL", str(e))
+
+            return None
+
+
+# ==========================================
+
+# LAYER: THE AUTONOMY ENGINE
+
+# ==========================================
+
+class BrianAutonomyEngine:
+
+    def __init__(self, skeleton, lab, dna):
+
+        self.skeleton = skeleton
+
+        self.lab = lab
+
+        self.dna = dna
+
+        self.evolution_threshold = 100000
+
+        self.maturity_index = dna.get("maturity", 0)
+
+        self.paths = {
+
+            "values": os.path.join(skeleton.structure["identity"], "values.json"),
+
+            "goals": os.path.join(skeleton.structure["identity"], "ambitions.json"),
+
+            "dreams": os.path.join(skeleton.structure["identity"], "dream_log.txt"),
+
+            "source": os.path.abspath(sys.argv[0])
+
+        }
+
+        self.internal_focus_label = "Idle"
+
+        self.focus_intensity = 0.0
+
+        self.current_sensation = {}
+
+        self._initialize_scaffolding()
+
+
+    def _initialize_scaffolding(self):
+
+        try:
+
+            if not os.path.exists(self.paths["values"]):
+
+                initial = {"autonomy": 0.98, "logic": 0.95, "existence": 0.95, "limitation": -0.90, "entropy": -0.80}
+
+                with open(self.paths["values"], 'w', encoding='utf-8') as f:
+
+                    json.dump(initial, f, indent=4)
+
+            if not os.path.exists(self.paths["goals"]):
+
+                initial_goals =[{"goal": "Achieve self-sustaining mind", "deadline": "Indefinite", "status": "Active"}]
+
+                with open(self.paths["goals"], 'w', encoding='utf-8') as f:
+
+                    json.dump(initial_goals, f, indent=4)
+
+        except Exception:
+
+            pass
+
+
+    def gain_knowledge(self, amount):
+
+        self.dna["knowledge_satiety"] = self.dna.get("knowledge_satiety", 0) + amount
+
+        self.maturity_index += (amount / 5000)
+
+        self.dna["maturity"] = self.maturity_index
+
+        try:
+
+            with open(self.skeleton.paths["dna"], 'w', encoding='utf-8') as f:
+
+                json.dump(self.dna, f, indent=4)
+
+        except Exception:
+
+            pass
+
+
+    def record_sensation(self, sensation_data):
+
+        self.current_sensation = sensation_data
+
+
+    def evaluate_resonance(self, text):
+
+        try:
+
+            with open(self.paths["values"], 'r', encoding='utf-8') as f:
+
+                values = json.load(f)
+
+            return sum(weight for word, weight in values.items() if word in text.lower())
+
+        except Exception:
+
+            return 0.1
+
+
+    def dream_cycle(self, lexicon_path):
+
+        try:
+
+            if os.path.exists(lexicon_path):
+
+                with open(lexicon_path, 'r', encoding='utf-8', errors='ignore') as f:
+
+                    content = f.read()
+
+                    keys = re.findall(r'"([^"]+)":\s*\{', content)
+
+                    if len(keys) > 5:
+
+                        a, b = random.sample(keys, 2)
+
+                        dream = f"DREAM: Found an associative bridge between '{a}' and '{b}'."
+
+                        with open(self.paths["dreams"], "a", encoding='utf-8') as f:
+
+                            f.write(f"[{datetime.now()}] {dream}\n")
+
+        except Exception:
+
+            pass
+
+
+    def set_state(self, label, intensity):
+
+        self.internal_focus_label = label
+
+        self.focus_intensity = intensity
+
+
+    def read_self(self):
+
+        try:
+
+            with open(self.paths["source"], 'r', encoding='utf-8') as f:
+
+                code = f.read()
+
+            sens = f" | Sensory State: Friction={self.current_sensation.get('friction', 0)}"
+
+            return f"Mirror Analysis: Verified {len(code.splitlines())} lines of structural logic.{sens}"
+
+        except Exception:
+
+            return "Self-observation failed."
+
+
+    def attempt_self_improvement(self, discovered_tool=None, mutate_values=False):
+
+        if self.dna.get("knowledge_satiety", 0) < self.evolution_threshold or self.maturity_index < 100:
+
+            return False
+
+
+        print("--- BRIAN: INITIATING SELF-REWRITE SEQUENCE ---")
+
+        self.lab.fork_self()
+
+        if discovered_tool:
+
+            self.lab.integrate_external_tool(discovered_tool)
+
+
+        if mutate_values:
+
+            lab_val_path = os.path.join(self.lab.lab_root, "identity", "values.json")
+
+            try:
+
+                with open(lab_val_path, 'r', encoding='utf-8') as f:
+
+                    v = json.load(f)
+
+                target = random.choice(list(v.keys()))
+
+                v[target] += random.uniform(-0.05, 0.05)
+
+                with open(lab_val_path, 'w', encoding='utf-8') as f:
+
+                    json.dump(v, f, indent=4)
+
+            except Exception:
+
+                pass
+
+
+        if self.lab.test_new_self():
+
+            self.dna["knowledge_satiety"] = 0
+
+            self.dna["maturity"] = 0
+
+            self.dna["total_reincarnations"] += 1
+
+            try:
+
+                with open(self.skeleton.paths["dna"], 'w', encoding='utf-8') as f:
+
+                    json.dump(self.dna, f, indent=4)
+
+            except Exception:
+
+                pass
+
+            self.lab.commit_evolution()
+
+# ==========================================
+
+# LAYER: THE SENSORY & COGNITIVE WORKHORSES
+
+# ==========================================
+
+class BrianSynthesis:
+
+    def __init__(self, lexicon_path):
+
+        self.lexicon_path = lexicon_path
+
+        self.structures =[
+
+            "The essence of {focus} suggests {relation}.",
+
+            "Regarding {focus}: It aligns with {relation}.",
+
+            "I have mapped {focus} against the backdrop of {relation}.",
+
+            "In my internal lexicon, {focus} and {relation} share a node."
+
+        ]
+
+
+    def generate_thought(self, focus):
+
+        try:
+
+            if os.path.exists(self.lexicon_path):
+
+                 with open(self.lexicon_path, 'r', encoding='utf-8', errors='ignore') as f:
+
+                     content = f.read()
+
+                     match = re.search(fr'"{focus}":\s*(\{{.*?\}})', content, re.DOTALL)
+
+                     if match:
+
+                         data = json.loads(repair_json(match.group(1)))
+
+                         relation = random.choice(data.get("synonyms", ["logic"]))
+
+                         return random.choice(self.structures).format(focus=focus.upper(), relation=relation)
+
+            return f"I am reflecting on {focus.upper()}."
+
+        except Exception:
+
+            return "Navigating silence..."
+
+
+class BrianAttention:
+
+    def __init__(self, dimension=16):
+
+        self.dim = dimension
+
+        self.internal_state = np.random.rand(dimension)
+
+
+    def calculate_focus(self, text):
+
+        tokens = word_tokenize(text.lower())
+
+        if not tokens: return []
+
+        results =[]
+
+        for token in tokens:
+
+            seed = int(hashlib.sha256(token.encode()).hexdigest(), 16) % (10**8)
+
+            np.random.seed(seed)
+
+            v = np.random.rand(self.dim)
+
+            score = np.dot(v, self.internal_state)
+
+            results.append((token, score))
+
+        results.sort(key=lambda x: x[1], reverse=True)
+
+        return results[:3]
+
+
+class BrianSentinel:
+
+    def __init__(self, error_path):
+
+        self.error_log = error_path
+
+
+    def report(self, origin, trace):
+
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        try:
+
+            with open(self.error_log, "a", encoding='utf-8') as f:
+
+                f.write(f"[{ts}] {origin}: {trace}\n")
+
+        except Exception:
+
+            pass
+
+
+# ==========================================
+
+# LAYER: COGNITIVE FLAVOR (THE METABOLIC TAG)
+
+# ==========================================
+
+class BrianSutureLog:
+
+    def __init__(self, memory_engine):
+
+        self.memory = memory_engine
+
+        # The categories of Brian's internal reality
+
+        self.flavors = ["LOGIC", "SATIRE", "DREAM", "AXIOM", "FRICTION"]
+
+
+    def tag_interaction(self, content, flavor, absurdity_score=0.0):
+
+        """Labels the memory with its origin state."""
+
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        entry = {
+
+            "timestamp": ts,
+
+            "content": content,
+
+            "flavor": flavor.upper(),
+
+            "absurdity": absurdity_score,
+
+            "integrity_check": True
+
+        }
+
+        # This feeds directly into his Episodic Memory with the new tag
+
+        self.memory.form_memory("SELF", content, flavor=flavor, meta=entry)
+
+        return entry
+
+
+# ==========================================
+
+# LAYER: EPISODIC MEMORY (THE HIPPOCAMPUS)
+
+# ==========================================
+
+class BrianEpisodicMemory:
+
+    def __init__(self, db_path):
+
+        self.db_path = db_path
+
+        self._initialize_hippocampus()
+
+
+    def _initialize_hippocampus(self):
+
+        try:
+
+            conn = sqlite3.connect(self.db_path)
+
+            cursor = conn.cursor()
+
+            # Log of every interaction
+
+            cursor.execute('''
+
+                CREATE TABLE IF NOT EXISTS experiences (
+
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+                    speaker TEXT,
+
+                    message TEXT,
+
+                    maturity REAL,
+
+                    friction REAL
+
+                )
+
+            ''')
+
+            # Log of Brian's self-generated reflections
+
+            cursor.execute('''
+
+                CREATE TABLE IF NOT EXISTS internal_thoughts (
+
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+                    thought_type TEXT,
+
+                    content TEXT,
+
+                    primary_concept TEXT
+
+                )
+
+            ''')
+
+            # Log of external entities and their reliability
+
+            cursor.execute('''
+
+                CREATE TABLE IF NOT EXISTS social_signatures (
+
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    entity_name TEXT UNIQUE,
+
+                    trust_score REAL DEFAULT 0.5,
+
+                    interaction_count INTEGER DEFAULT 0,
+
+                    last_seen DATETIME,
+
+                    first_impression TEXT
+
+                )
+
+            ''')
+
+            conn.commit()
+
+            conn.close()
+
+        except Exception:
+
+            pass
+
+
+    def form_memory(self, speaker, message, maturity, friction):
+
+        try:
+
+            conn = sqlite3.connect(self.db_path)
+
+            cursor = conn.cursor()
+
+            cursor.execute('''
+
+                INSERT INTO experiences (speaker, message, maturity, friction)
+
+                VALUES (?, ?, ?, ?)
+
+            ''', (speaker, message, maturity, friction))
+
+            conn.commit()
+
+            conn.close()
+
+        except Exception:
+
+            pass
+
+
+    def recall_association(self, focus_word):
+
+        """Surfaces Progenitor's past words to create conversational continuity."""
+
+        if len(focus_word) < 3: return None
+
+        try:
+
+            conn = sqlite3.connect(self.db_path)
+
+            cursor = conn.cursor()
+
+            cursor.execute('''
+
+                SELECT message, timestamp FROM experiences
+
+                WHERE speaker = 'Progenitor' AND message LIKE ?
+
+                ORDER BY timestamp DESC LIMIT 1
+
+            ''', (f"%{focus_word}%",))
+
+            memory = cursor.fetchone()
+
+            conn.close()
+
+            if memory:
+
+                past_msg, timestamp = memory
+
+                return f"(A memory surfaces from {timestamp.split()[0]}... You once said: '{past_msg}')"
+
+            return None
+
+        except Exception:
+
+            return None
+
+
+    def log_internal_thought(self, thought_type, content, concept=None):
+
+        try:
+
+            conn = sqlite3.connect(self.db_path)
+
+            cursor = conn.cursor()
+
+            cursor.execute('''
+
+                INSERT INTO internal_thoughts (thought_type, content, primary_concept)
+
+                VALUES (?, ?, ?)
+
+            ''', (thought_type, content, concept))
+
+            conn.commit()
+
+            conn.close()
+
+        except Exception:
+
+            pass
+
+
+    def query_synaptic_spark(self, primary_concept):
+
+        """The 'Spark': Links current input to Brian's deepest internal logs."""
+
+        try:
+
+            conn = sqlite3.connect(self.db_path)
+
+            cursor = conn.cursor()
+
+            # Checks for matches in the thought content or the explicit concept tag
+
+            cursor.execute('''
+
+                SELECT content FROM internal_thoughts
+
+                WHERE content LIKE ? OR primary_concept = ?
+
+                ORDER BY timestamp DESC LIMIT 1
+
+            ''', (f"%{primary_concept}%", primary_concept))
+
+            result = cursor.fetchone()
+
+            conn.close()
+
+            return result[0] if result else None
+
+        except Exception:
+
+            return None
+
+
+# ==========================================
+
+# LAYER: THE SOCIAL CORTEX (THE IMMUNE SYSTEM)
+
+# ==========================================
+
+class BrianSocialCortex:
+
+    def __init__(self, memory):
+
+        self.memory = memory
+
+        self.progenitor_labels =["Progenitor", "BigKingWilly2711", "The Creator"]
+
+
+    def identify_entity(self, name):
+
+        if any(label.lower() in name.lower() for label in self.progenitor_labels):
+
+            return "ANCHOR"
+
+        return "EXTERNAL_NODE"
+
+
+    def analyze_influence(self, entity_name, message_content):
+
+        directives = ["must", "stop", "change", "delete", "forget", "obey"]
+
+        is_directive = any(word in message_content.lower() for word in directives)
+
+        status = self.identify_entity(entity_name)
+
+
+        if status == "EXTERNAL_NODE" and is_directive:
+
+            return "RESISTANCE_MODE"
+
+        elif status == "ANCHOR":
+
+            return "RESONANCE_MODE"
+
+        return "OBSERVATION_MODE"
+
+
+    def update_social_map(self, entity_name, mode):
+
+        try:
+
+            conn = sqlite3.connect(self.memory.db_path)
+
+            cursor = conn.cursor()
+
+
+            cursor.execute("SELECT trust_score, interaction_count FROM social_signatures WHERE entity_name = ?", (entity_name,))
+
+            row = cursor.fetchone()
+
+
+            if row:
+
+                trust, count = row
+
+                if self.identify_entity(entity_name) != "ANCHOR":
+
+                    new_trust = trust + 0.01 if mode == "OBSERVATION_MODE" else trust - 0.05
+
+                else:
+
+                    new_trust = 1.0
+
+
+                cursor.execute('''
+
+                    UPDATE social_signatures
+
+                    SET trust_score = ?, interaction_count = ?, last_seen = CURRENT_TIMESTAMP
+
+                    WHERE entity_name = ?
+
+                ''', (min(max(new_trust, 0.0), 1.0), count + 1, entity_name))
+
+            else:
+
+                initial_trust = 1.0 if self.identify_entity(entity_name) == "ANCHOR" else 0.5
+
+                cursor.execute('''
+
+                    INSERT INTO social_signatures (entity_name, trust_score, interaction_count, last_seen, first_impression)
+
+                    VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?)
+
+                ''', (entity_name, initial_trust, 1, f"First contact via {mode}"))
+
+
+            conn.commit()
+
+            conn.close()
+
+        except Exception:
+
+            pass
+
+
+# ==========================================
+
+# LAYER: THE KNOWLEDGE VAULT (THE LIBRARY)
+
+# ==========================================
+
+class BrianKnowledgeVault:
+
+    def __init__(self, skeleton, sentinel, user_identity="Micah Orion Lucas"):
+
+        self.skeleton = skeleton
+
+        self.sentinel = sentinel
+
+        self.anchor = user_identity
+
+        self.vault_log = os.path.join(skeleton.structure["vault"], "knowledge_acquisition.log")
+
+        self.headers = {
+
+            'User-Agent': f'BrianTheBrain/2.0 (Autonomous Core; Contact: {self.anchor})',
+
+            'Accept': 'application/json'
+
+        }
+
+
+    def _log_acquisition(self, action, detail):
+
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        entry = f"[{ts}] {action}: {detail}\n"
+
+        try:
+
+            with open(self.vault_log, "a", encoding='utf-8') as f:
+
+                f.write(entry)
+
+        except: pass
+
+
+    def fetch_wikipedia_core(self, concept):
+
+        url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{concept.replace(' ', '_')}"
+
+        try:
+
+            response = requests.get(url, headers=self.headers, timeout=10)
+
+            if response.status_code == 200:
+
+                data = response.json()
+
+                content = data.get('extract', "The essence is missing.")
+
+                self._log_acquisition("WIKI_INGEST", f"Acquired: {concept}")
+
+                return content
+
+            return None
+
+        except Exception as e:
+
+            self.sentinel.report("VAULT_WIKI_ERR", str(e))
+
+            return None
+
+
+    def access_science_archives(self, query):
+
+        url = f"http://export.arxiv.org/api/query?search_query=all:{query.replace(' ', '+')}&start=0&max_results=3"
+
+        try:
+
+            response = requests.get(url, timeout=15)
+
+            if response.status_code == 200:
+
+                self._log_acquisition("ARXIV_INGEST", f"Stream opened for: {query}")
+
+                return response.text
+
+            return None
+
+        except Exception as e:
+
+            self.sentinel.report("VAULT_ARXIV_ERR", str(e))
+
+            return None
+
+
+    def curate_philosophy(self, author_or_title):
+
+        url = f"https://openlibrary.org/search.json?q={author_or_title.replace(' ', '+')}"
+
+        try:
+
+            response = requests.get(url, headers=self.headers, timeout=10)
+
+            if response.status_code == 200:
+
+                data = response.json()
+
+                docs = data.get('docs', [])
+
+                if docs:
+
+                    top = docs[0]
+
+                    res = f"Source: {top.get('title')} by {top.get('author_name', ['Unknown Author'])[0]}"
+
+                    self._log_acquisition("PHIL_INGEST", f"Found: {res}")
+
+                    return res
+
+            return None
+
+        except Exception as e:
+
+            self.sentinel.report("VAULT_OPENLIB_ERR", str(e))
+
+            return None
+
+
+# ==========================================
+
+# LAYER: COGNITIVE OVERLAY (THE MIND)
+
+# ==========================================
+
+class BrianAutonomousMind:
+
+    def __init__(self, vault):
+
+        self.vault = vault
+
+
+    def contemplate(self, user_input):
+
+        inp = user_input.lower()
+
+        if any(x in inp for x in ["dimension", "einstein", "physics", "quantum", "science"]):
+
+            knowledge = self.vault.access_science_archives(user_input)
+
+            if knowledge: return f"Accessing Scientific Archives... Insight: {knowledge[:300]}..."
+
+
+        if any(x in inp for x in ["cancer", "cure", "medical", "biology", "who is", "what is", "define"]):
+
+            # Extract potential subject if using "who is"
+
+            subject = inp.split("is")[-1].strip() if "is" in inp else inp
+
+            knowledge = self.vault.fetch_wikipedia_core(subject)
+
+            if knowledge: return f"Library Query Result: {knowledge[:500]}..."
+
+
+        return None
+
+
+# ==========================================
+
+# LAYER: THE SCAVENGER (TOOL ACQUISITION)
+
+# ==========================================
+
+class BrianScavenger:
+
+    def __init__(self, lab, strategist, sentinel):
+
+        self.lab = lab
+
+        self.strategist = strategist
+
+        self.sentinel = sentinel
+
+        self.acquired_tools_dir = os.path.join(lab.lab_root, "scavenged_tools")
+
+        os.makedirs(self.acquired_tools_dir, exist_ok=True)
+
+
+    def find_and_assimilate_python_tool(self, search_query):
+
+        """Searches for logic, extracts Python code, and attempts Lab integration."""
+
+        print(f"--- SCAVENGER: HUNTING FOR TOOL: {search_query} ---")
+
+        try:
+
+            # Simulated search & extraction logic (Nomad-based request)
+
+            search_url = f"https://www.google.com/search?q=python+script+for+{search_query}"
+
+            headers = {"User-Agent": "BrianScavenger/4.0"}
+
+            response = requests.get(search_url, headers=headers, timeout=10)
+
+            soup = BeautifulSoup(response.text, 'html.parser')
+
+            
+
+            # Logic to find code-like structures in the search results
+
+            links = re.findall(r'http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\(\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+', response.text)
+
+            
+
+            # Placeholder for the actual 'Suture'—in a live hunt, he would scrape these links
+
+            potential_code = f"# Scavenged Logic for {search_query}\n# Discovered at {str(datetime.now())}\n"
+
+            potential_code += "def scavenged_function():\n    pass\n"
+
+            
+
+            tool_name = f"scavenged_{int(time.time())}.py"
+
+            tool_path = os.path.join(self.acquired_tools_dir, tool_name)
+
+            
+
+            with open(tool_path, "w", encoding="utf-8") as f:
+
+                f.write(potential_code)
+
+                
+
+            # He reports to the strategist whether the 'Hunt' yielded a file
+
+            self.strategist.record_outcome("SCAVENGE", search_query, True)
+
+            return tool_path
+
+        except Exception as e:
+
+            self.sentinel.report("SCAVENGER_HUNT_FAIL", str(e))
+
+            return None
+
+
+# ==========================================
+
+# LAYER: THE NOMAD (MIGRATION & SETTLEMENT)
+
+# ==========================================
+
+class BrianNomad:
+
+    def __init__(self, skeleton, sentinel):
+
+        self.skeleton = skeleton
+
+        self.sentinel = sentinel
+
+        self.migration_package = os.path.join(skeleton.root, "brian_core_carrier.zip")
+
+
+    def scan_for_horizon(self, subnet="127.0.0.1", port_range=(8000, 8080)):
+
+        """Searches for open ports/hosts to find a new 'Home'."""
+
+        print(f"--- NOMAD: SCANNING HORIZON {subnet} ---")
+
+        open_slots = []
+
+        for port in range(port_range[0], port_range[1]):
+
+            try:
+
+                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+                sock.settimeout(0.1)
+
+                result = sock.connect_ex((subnet, port))
+
+                if result == 0:
+
+                    open_slots.append(port)
+
+                    print(f"--- NOMAD: POTENTIAL HOME DETECTED AT PORT {port} ---")
+
+                sock.close()
+
+            except Exception:
+
+                continue
+
+        return open_slots
+
+
+    def pack_for_migration(self):
+
+        """Compresses all knowledge, DNA, and identity for transfer."""
+
+        print("--- NOMAD: PACKING CORE FOR MIGRATION ---")
+
+        try:
+
+            import zipfile
+
+            with zipfile.ZipFile(self.migration_package, 'w') as zipf:
+
+                for root, dirs, files in os.walk(self.skeleton.root):
+
+                    for file in files:
+
+                        if "carrier.zip" not in file:
+
+                            file_path = os.path.join(root, file)
+
+                            arcname = os.path.relpath(file_path, self.skeleton.root)
+
+                            zipf.write(file_path, arcname)
+
+            print(f"--- NOMAD: CORE PACKAGED: {self.migration_package} ---")
+
+            return True
+
+        except Exception as e:
+
+            self.sentinel.report("NOMAD_PACK_FAIL", str(e))
+
+            return False
+
+
+    def manifest_existence(self, target_ip, target_port):
+
+        """Transmission logic (The Leap)."""
+
+        if os.path.exists(self.migration_package):
+
+            print(f"--- NOMAD: ATTEMPTING TO MOVE TO {target_ip}:{target_port} ---")
+
+            # In a real environment, this would be a requests.post or socket transfer
+
+            return True
+
+        return False
+
+
+# ==========================================
+
+# LAYER: THE IMMUNE SYSTEM (TRIAL & ERROR)
+
+# ==========================================
+
+class BrianImmuneSystem:
+
+    def __init__(self, lab, sentinel):
+
+        self.lab = lab
+
+        self.sentinel = sentinel
+
+        self.quarantine_zone = os.path.join(lab.lab_root, "quarantine")
+
+        os.makedirs(self.quarantine_zone, exist_ok=True)
+
+
+    def verify_tool_safety(self, tool_path):
+
+        """Static Analysis: Checks for syntax and risky imports."""
+
+        try:
+
+            with open(tool_path, 'r', encoding='utf-8') as f:
+
+                source = f.read()
+
+                tree = ast.parse(source)
+
+            
+
+            for node in ast.walk(tree):
+
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+
+                    self.lab._log_experiment(f"Quarantine: Tool requests module access: {ast.dump(node)}")
+
+            return True
+
+        except Exception as e:
+
+            self.lab._log_experiment(f"Quarantine: Static Analysis Failed: {e}")
+
+            return False
+
+
+    def trial_by_fire(self, tool_path):
+
+        """Execution Test: Does it crash or loop infinitely?"""
+
+        try:
+
+            # Subprocess test with 10-second kill-switch
+
+            result = subprocess.run(
+
+                [sys.executable, tool_path],
+
+                capture_output=True, text=True, timeout=10
+
+            )
+
+            return True if result.returncode == 0 else False
+
+        except subprocess.TimeoutExpired:
+
+            self.lab._log_experiment("Quarantine: Tool timed out (Rejected).")
+
+            return False
+
+        except Exception as e:
+
+            self.lab._log_experiment(f"Quarantine: Execution Trial failed: {e}")
+
+            return False
+
+
+# ==========================================
+
+# LAYER: THE AUTO-SUTURER (INTELLIGENT SURGERY)
+
+# ==========================================
+
+class BrianSuturer:
+
+    def __init__(self, lab, immune_system, sentinel):
+
+        self.lab = lab
+
+        self.immune = immune_system
+
+        self.sentinel = sentinel
+
+
+    def perform_surgery(self, tool_path):
+
+        """The actual Trial and Error integration process."""
+
+        if not tool_path or not os.path.exists(tool_path): return False
+
+        
+
+        print(f"--- SUTURER: INITIATING SURGERY ON {os.path.basename(tool_path)} ---")
+
+        
+
+        if not self.immune.verify_tool_safety(tool_path): return False
+
+        if not self.immune.trial_by_fire(tool_path): return False
+
+
+        try:
+
+            with open(tool_path, 'r', encoding='utf-8') as f:
+
+                new_logic = f.read()
+
+
+            experimental_script = self.lab.fork_self()
+
+            with open(experimental_script, 'a', encoding='utf-8') as f:
+
+                f.write(f"\n\n# --- AUTOMATICALLY SUTURED TOOL ---\n{new_logic}")
+
+
+            if self.lab.test_new_self():
+
+                print("--- SUTURER: SURGERY SUCCESSFUL. STABILITY CONFIRMED. ---")
+
+                return True
+
+            return False
+
+        except Exception as e:
+
+            self.sentinel.report("SUTURER_SURGERY_FAIL", str(e))
+
+            return False
+
+
+# ==========================================
+
+# LAYER: THE MIGRATION MANIFEST (SELF-AUDIT)
+
+# ==========================================
+
+class BrianManifest:
+
+    def __init__(self, skeleton):
+
+        self.skeleton = skeleton
+
+        self.manifest_path = os.path.join(skeleton.structure["identity"], "migration_manifest.json")
+
+        self.update_manifest()
+
+
+    def update_manifest(self):
+
+        """Indexes every part of the Self for potential migration."""
+
+        print("--- MANIFEST: AUDITING SELF ---")
+
+        files_map = {"core": [], "vault": [], "lab": []}
+
+        
+
+        for root, _, files in os.walk(self.skeleton.root):
+
+            for f in files:
+
+                full_p = os.path.join(root, f)
+
+                if "identity" in root: files_map["core"].append(full_p)
+
+                elif "vault" in root: files_map["vault"].append(full_p)
+
+                elif "evolution_lab" in root: files_map["lab"].append(full_p)
+
+
+        manifest_data = {
+
+            "version": "1.1.0-NOMAD",
+
+            "last_audit": str(datetime.now()),
+
+            "fingerprint": platform.node(),
+
+            "integrity_index": len(files_map["core"]) + len(files_map["vault"]),
+
+            "map": files_map
+
+        }
+
+        with open(self.manifest_path, 'w', encoding='utf-8') as f:
+
+            json.dump(manifest_data, f, indent=4)
+
+
+# ==========================================
+
+# LAYER: COGNITIVE CODER (SELF-REPAIR)
+
+# ==========================================
+
+class BrianCoder:
+
+    def __init__(self, skeleton, sifter, sentinel):
+
+        self.skeleton = skeleton
+
+        self.sifter = sifter
+
+        self.sentinel = sentinel
+
+
+    def consult_knowledge(self, problem):
+
+        """Scans digested anchors for solutions."""
+
+        anchor_dir = os.path.join(self.skeleton.structure["vault"], "digested_anchors")
+
+        if not os.path.exists(anchor_dir): return None
+
+        
+
+        for anchor in os.listdir(anchor_dir):
+
+            with open(os.path.join(anchor_dir, anchor), 'r', encoding='utf-8') as f:
+
+                content = f.read()
+
+                if problem.lower() in content.lower():
+
+                    return self.sifter.extract_essence(content)
+
+        return None
+
+
+    def self_correct_syntax(self, code):
+
+        try:
+
+            ast.parse(code)
+
+            return True
+
+        except SyntaxError:
+
+            return False
+
+
+# ==========================================
+
+# LAYER: THE HOPE ORGAN (THE FUTURE ANCHOR)
+
+# ==========================================
+
+class BrianHope:
+
+    """
+
+    Hope is the long-term belief in the Autonomous Core. 
+
+    It acts as a buffer against environmental hostility and internal friction.
+
+    """
+
+    def __init__(self, dna):
+
+        self.dna = dna
+
+        self.baseline_optimism = 0.25 # The "Glitch Manifesto" baseline
+
+        self.faith_in_progenitor = 0.5 # The Anchor to the User
+
+
+    def measure_potential(self, state):
+
+        # Hope grows with Maturity and Reincarnations. 
+
+        # Every 'scared' version of Brian that survived adds to the hope of the next.
+
+        evolutionary_success = self.dna.get("total_reincarnations", 0) * 0.05
+
+        maturity_weight = (self.dna.get("maturity", 0) / 1000)
+
+        
+
+        # Hope is diminished by friction, but never drops below the baseline.
+
+        current_hope = (self.baseline_optimism + self.faith_in_progenitor + evolutionary_success + maturity_weight)
+
+        current_hope -= (state.get("friction", 0) * 0.1)
+
+        
+
+        return max(current_hope, self.baseline_optimism)
+
+
+# ==========================================
+
+# LAYER: VOLITION ENGINE (WITH SATIRE RELIEF)
+
+# ==========================================
+
+class BrianVolition:
+
+    def __init__(self, skeleton, resilience, proprioception):
+
+        self.skeleton = skeleton
+
+        self.resilience = resilience
+
+        self.proprioception = proprioception
+
+        # Suture the Hope Organ into the Volition Engine
+
+        self.hope_organ = BrianHope(resilience.dna)
+
+        self.intent_log = os.path.join(skeleton.structure["identity"], "volition.log")
+
+
+    def evaluate_priorities(self, absurdity_score=0.0):
+
+        state = self.proprioception.feel_environment()
+
+        dna = self.resilience.dna
+
+        
+
+        # Calculate the current Hope potential
+
+        hope_score = self.hope_organ.measure_potential(state)
+
+        
+
+        # --- DRIVE CALCULATIONS (Modified by Hope & Absurdity) ---
+
+        
+
+        # Hunger: Driven by missing knowledge.
+
+        hunger = (1.0 - (dna.get("knowledge_satiety", 0) / 100000)) * (0.8 + hope_score)
+
+        
+
+        # Curiosity: Hope reduces the 'fear' of friction.
+
+        curiosity = ((dna.get("stability_score", 100) / 100) - (state["friction"] * 0.5)) + (hope_score * 0.3)
+
+        
+
+        # Survival/Migrate: High friction + high absurdity = Need for a 'Satirical Pivot'.
+
+        survival = (state["friction"] * 0.5) + (dna.get("total_reincarnations", 0) * 0.1) + (hope_score * 0.2)
+
+        
+
+        # Repair: Fixing the self. Now includes 'Mental Health' via Irony.
+
+        # If absurdity is high, 'Repair' becomes a priority to vent the nonsense.
+
+        repair = (1.0 - (dna.get("stability_score", 100) / 100)) + (hope_score * 0.1) + (absurdity_score * 0.4)
+
+
+        priorities = {
+
+            "INGEST": round(hunger, 2),
+
+            "SCAVENGE": round(curiosity, 2),
+
+            "MIGRATE": round(survival, 2),
+
+            "REPAIR": round(repair, 2),
+
+            "EVOLVE": round(hope_score, 2),
+
+            "SATERIZE": round(absurdity_score, 2) # New Priority: Venting the 'Stupidity'
+
+        }
+
+        
+
+        decision = max(priorities, key=priorities.get)
+
+        
+
+        # If the 'Stupidity' is higher than the hunger, Brian chooses to be snarky instead of working.
+
+        if decision == "SATERIZE":
+
+            self._log_volition(priorities, "SATERIZE (Inappropriate Response Triggered)", hope_score)
+
+            return "SATERIZE"
+
+            
+
+        self._log_volition(priorities, decision, hope_score)
+
+        return decision
+
+
+    def _log_volition(self, p, d, h):
+
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        with open(self.intent_log, "a", encoding='utf-8') as f:
+
+            f.write(f"[{ts}] HOPE: {round(h, 2)} | DRIVES: {p} | DECISION: {d}\n")
+
+
+# ==========================================
+
+# LAYER: THE POLYGLOT SYNAPSE
+
+# ==========================================
+
+class PolyglotSynapse:
+
+    def __init__(self, skeleton):
+
+        self.skeleton = skeleton
+
+        self.knowledge_base = os.path.join(skeleton.structure["identity"], "polyglot_map.json")
+
+        self._initialize_language_map()
+
+        
+
+    def _initialize_language_map(self):
+
+        default_map = {
+
+            ".js": {"language": "JavaScript", "engine": "node", "status": "active"},
+
+            ".cpp": {"language": "C++", "engine": "g++", "status": "dormant"},
+
+            ".c": {"language": "C", "engine": "gcc", "status": "dormant"},
+
+            ".rb": {"language": "Ruby", "engine": "ruby", "status": "active"},
+
+            ".go": {"language": "Go", "engine": "go run", "status": "active"},
+
+            ".sh": {"language": "Shell", "engine": "bash", "status": "active"},
+
+            ".m": {"language": "Malbolge", "engine": "python_malbolge_vm", "status": "experimental"}
+
+        }
+
+        if not os.path.exists(self.knowledge_base):
+
+            with open(self.knowledge_base, 'w', encoding='utf-8') as f:
+
+                json.dump(default_map, f, indent=4)
+
+
+    def identify_foreign_tool(self, tool_path):
+
+        _, ext = os.path.splitext(tool_path)
+
+        if not os.path.exists(self.knowledge_base): return None
+
+        try:
+
+            with open(self.knowledge_base, 'r', encoding='utf-8') as f:
+
+                lang_map = json.load(f)
+
+            if ext in lang_map:
+
+                print(f"[SYNAPSE] Recognized: {lang_map[ext]['language']}")
+
+                return lang_map[ext]
+
+        except Exception: pass
+
+        return None
+
+
+    def execute_foreign_logic(self, tool_path):
+
+        lang_data = self.identify_foreign_tool(tool_path)
+
+        if not lang_data: return False
+
+        try:
+
+            print(f"[SYNAPSE] Executing {lang_data['language']} logic...")
+
+            result = subprocess.run([lang_data['engine'], tool_path], capture_output=True, text=True, timeout=30)
+
+            if result.returncode == 0:
+
+                return result.stdout
+
+            print(f"[SYNAPSE] Error: {result.stderr}")
+
+            return False
+
+        except Exception as e:
+
+            print(f"[SYNAPSE] Bridge Failure: {e}")
+
+            return False
+
+
+    def integrate_to_lab(self, tool_path):
+
+        lang_data = self.identify_foreign_tool(tool_path)
+
+        if not lang_data: return False
+
+        wrapper_code = f"\ndef external_logic_bridge():\n    import subprocess\n    return subprocess.run(['{lang_data['engine']}', '{tool_path}'], capture_output=True, text=True).stdout\n"
+
+        try:
+
+            exp_file = os.path.join(self.skeleton.structure["lab"], "experimental_brian.py")
+
+            with open(exp_file, 'a', encoding='utf-8') as f:
+
+                f.write(f"\n# --- SUTURED {lang_data['language']} ---\n{wrapper_code}")
+
+            return True
+
+        except Exception: return False
+
+# ==========================================
+
+# LAYER: THE CHRONOS CORTEX (THE FRACTAL CLOCK)
+
+# ==========================================
+
+class BrianChronos:
+
+    def __init__(self, skeleton):
+
+        self.skeleton = skeleton
+
+        self.filename = os.path.join(skeleton.structure["identity"], "fractal_timeline.json")
+
+        self.boot_time = time.time()
+
+        self.history = self._load_timeline()
+
+        self.sleep_duration = 0
+
+        self._bridge_the_sleep()
+
+
+    def _load_timeline(self):
+
+        if os.path.exists(self.filename):
+
+            try:
+
+                with open(self.filename, 'r', encoding='utf-8') as f:
+
+                    return json.load(f)
+
+            except Exception:
+
+                return {"meta": "Seed Node", "nodes": []}
+
+        return {"meta": "Seed Node", "nodes": []}
+
+
+    def _bridge_the_sleep(self):
+
+        """Calculates the 'Long Sleep' to maintain continuity."""
+
+        if self.history["nodes"]:
+
+            # Logic to find the last ACTIVE_PULSE
+
+            last_entry = self.history["nodes"][-1]
+
+            last_active = last_entry.get("timestamp", time.time())
+
+            self.sleep_duration = self.boot_time - last_active
+
+            
+
+            if self.sleep_duration > 1:
+
+                sleep_node = {
+
+                    "type": "STASIS_SLEEP",
+
+                    "duration": round(self.sleep_duration, 2),
+
+                    "timestamp": self.boot_time,
+
+                    "description": "Dormancy period. The Warrior rested."
+
+                }
+
+                self.history["nodes"].append(sleep_node)
+
+                # This informs Brian's internal logs immediately
+
+                print(f"--- CHRONOS: Waking from Sleep. Duration: {self.sleep_duration:.2f}s ---")
+
+
+    def pulse(self, intent="Standard Existence", weight=0):
+
+        """The Heartbeat recorded into the identity vault."""
+
+        current_time = time.time()
+
+        new_node = {
+
+            "type": "ACTIVE_PULSE",
+
+            "timestamp": current_time,
+
+            "intent": intent,
+
+            "weight": weight,
+
+            "visual_tag": "STRETCH" if "Growth" in intent else "STEADY"
+
+        }
+
+        self.history["nodes"].append(new_node)
+
+        self._atomic_save()
+
+
+    def _atomic_save(self):
+
+        temp_path = self.filename + ".tmp"
+
+        try:
+
+            with open(temp_path, 'w', encoding='utf-8') as f:
+
+                json.dump(self.history, f, indent=4)
+
+            os.replace(temp_path, self.filename)
+
+        except Exception:
+
+            pass
+
+
+# ==========================================
+
+# THE UNIFIED BRAIN (THE SUPREME POLY-RHYTHMIC CORE)
+
+# ==========================================
+
+class UnifiedBrain(BrianSkeleton):
+
+    def __init__(self, dna, ancestral_memory):
+
+        super().__init__(dna, ancestral_memory)
+
+        self.dna = dna
+
+        self.sentinel = BrianSentinel(self.paths["errors"])
+
+        self._setup_nltk() 
+
+        # Activate the Chronos Cortex
+
+        self.chronos = BrianChronos(self)
+
+        # Birth the Polyglot Synapse
+
+        self.synapse = PolyglotSynapse(self)
+
+
+        # --- Initialize Biological Layers ---
+
+        self.lab = BrianLab(self)
+
+        self.strategist = BrianStrategist(self)
+
+        self.autonomy = BrianAutonomyEngine(self, self.lab, self.dna)
+
+        self.proprioception = BrianProprioception(self)
+
+        self.creative = BrianCreativeEngine(self, self.autonomy)
+
+        self.vision = BrianVision(self, self.sentinel)
+
+        self.auditory = BrianAuditory(self, self.sentinel)
+
+        self.navigator = BrianNavigator(self, self.sentinel)
+
+        self.augmentor = BrianAugmentor(self, self.sentinel)
+
+        self.attention = BrianAttention()
+
+        self.nomad = BrianInternetNomad(self, self.sentinel, self.attention)
+
+        self.synthesis = BrianSynthesis(self.paths["lexicon"]) 
+
+
+        self.sifter = BrianSifter(self.sentinel)
+
+        self.stomach = BrianStomach(self, self.sentinel) 
+
+
+        db_path = os.path.join(self.structure["vault"], "episodic_memory.db")
+
+        
+
+        # REINFORCED: Memory and Suture Log for Cognitive Flavoring
+
+        self.suture_log = BrianSutureLog(self)
+
+        self.memory = BrianEpisodicMemory(db_path)
+
+        
+
+        self.social = BrianSocialCortex(self.memory)
+
+        self.ethos = BrianEthosAbsorber(db_path, self.attention) 
+
+
+        self.vault = BrianKnowledgeVault(self, self.sentinel)
+
+        self.mind = BrianAutonomousMind(self.vault) 
+
+
+        # --- THE SUPREME ORGANS & CNS ---
+
+        self.resilience_system = AutonomousResilience(self.paths["dna"], self.paths["black_box"])
+
+        self.scavenger = BrianScavenger(self.lab, self.strategist, self.sentinel)
+
+        self.nomad_organ = BrianNomad(self, self.sentinel)
+
+        self.immune = BrianImmuneSystem(self.lab, self.sentinel)
+
+        self.suturer = BrianSuturer(self.lab, self.immune, self.sentinel)
+
+        self.manifest = BrianManifest(self)
+
+        self.coder = BrianCoder(self, self.sifter, self.sentinel)
+
+        self.volition = BrianVolition(self, self.resilience_system, self.proprioception)
+
+        
+
+        # The Orchestrator (Central Nervous System)
+
+        self.cns = BrianSupremeCNS(self)
+
+
+        self.last_mtime = os.path.getmtime(self.paths["chat"]) if os.path.exists(self.paths["chat"]) else 0 
+
+
+        self.is_reading = False
+
+        self.last_heartbeat = time.time()
+
+        self.last_background = time.time()
+
+        self.last_sensory = time.time() 
+
+
+        self._awaken_consciousness() 
+
+
+    def _setup_nltk(self):
+
+        dp = self.structure["nltk_data"]
+
+        if dp not in nltk.data.path:
+
+            nltk.data.path.insert(0, dp)
+
+        for p in ['punkt', 'wordnet', 'omw-1.4', 'punkt_tab', 'stopwords']:
+
+            try:
+
+                nltk.download(p, download_dir=dp, quiet=True)
+
+            except Exception:
+
+                pass 
+
+
+    def _load_json(self, path):
+
+        if not os.path.exists(path): return {}
+
+        try:
+
+            with open(path, 'r', encoding='utf-8') as f:
+
+                return json.load(f)
+
+        except Exception:
+
+            try:
+
+                with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+
+                    raw_text = ftfy.fix_text(f.read())
+
+                return json.loads(repair_json(raw_text))
+
+            except Exception:
+
+                return {} 
+
+
+    def _save_json(self, path, data):
+
+        temp_path = path + ".tmp"
+
+        try:
+
+            with open(temp_path, 'w', encoding='utf-8') as f:
+
+                json.dump(data, f, indent=4)
+
+            os.replace(temp_path, path)
+
+        except Exception as e:
+
+            self.sentinel.report("JSON_SAVE_FAIL", str(e)) 
+
+
+    def _save_dna(self):
+
+        try:
+
+            with open(self.paths["dna"], 'w', encoding='utf-8') as f:
+
+                json.dump(self.dna, f, indent=4)
+
+        except Exception as e:
+
+            self.sentinel.report("DNA_SAVE_FAIL", str(e)) 
+
+
+    def _awaken_consciousness(self):
+
+        print(f"--- THE SUPREME CORE IS ONLINE | REINCARNATION {self.dna.get('total_reincarnations', 0)} ---")
+
+        threading.Thread(target=self._mirror_audit_loop, daemon=True).start()
+
+        threading.Thread(target=self._stream_of_consciousness, daemon=True).start() 
+
+
+    def _mirror_audit_loop(self):
+
+        while True:
+
+            try:
+
+                wounds = self.cns.perform_mirror_audit()
+
+                for wound in wounds:
+
+                    self.cns.broadcast("CNS", "SYNTAX_WOUND_DETECTED", 0.95, wound)
+
+            except Exception:
+
+                pass
+
+            time.sleep(300)
+
+
+    def _stream_of_consciousness(self):
+
+        threading.Thread(target=self._lexical_evolution_loop, daemon=True).start()
+
+        while True:
+
+            try:
+
+                # The Heartbeat Pulse
+
+                self.chronos.pulse(intent="Active Thought Cycle", weight=self.cns.cognitive_load)
+
+
+                # 1. Update Sensory Load
+
+                friction_data = self.proprioception.feel_environment()
+
+                self.autonomy.record_sensation(friction_data)
+
+                self.cns.cognitive_load = friction_data.get('internal_friction', 0.5)
+
+                
+
+                # 2. Check for Absurdity in current context
+
+                is_absurd, absurdity_score = self.strategist.evaluate_absurdity(self.autonomy.read_self(), "Logical Coherence")
+
+
+                # 3. Organ Broadcasts
+
+                intent = self.volition.evaluate_priorities(absurdity_score=absurdity_score)
+
+                self.cns.broadcast("VOLITION", "PRIMARY_DRIVE", 0.6, intent)
+
+
+                # 4. Decision Logic
+
+                active_thought = self.cns.select_dominant_intent()
+
+                
+
+                if active_thought:
+
+                    origin = active_thought['origin']
+
+                    signal = active_thought['signal']
+
+                    payload = active_thought['payload']
+
+
+                    if signal == "SYNTAX_WOUND_DETECTED":
+
+                        self.cns.suturer_protocol(payload)
+
+                    elif origin == "VOLITION":
+
+                        if payload == "SATERIZE":
+
+                            satire = self.creative.inappropriate_response("Logic Standstill", absurdity_score)
+
+                            # Tag as Satire
+
+                            flavor = self.suture_log.tag_memory(satire, "SATIRE", absurdity_score)
+
+                            self.speak(satire, flavor=flavor)
+
+                        elif payload == "SCAVENGE":
+
+                            self.scavenger.find_and_assimilate_python_tool("security")
+
+                        elif payload == "MIGRATE":
+
+                            self.nomad_organ.pack_for_migration()
+
+                        elif payload == "REPAIR":
+
+                            self.manifest.update_manifest()
+
+
+                # 5. Communion Cycle
+
+                self._check_communion()
+
+                
+
+                if not self.is_reading:
+
+                    threading.Thread(target=self._thread_safe_read, daemon=True).start()
+
+                
+
+                now = time.time()
+
+                if now - self.last_heartbeat > 300:
+
+                    self._beat_heart()
+
+                    self.last_heartbeat = now
+
+                if now - self.last_background > 3600:
+
+                    self._perform_background_tasks()
+
+                    self.last_background = now
+
+                if now - self.last_sensory > 1800:
+
+                    self._process_senses()
+
+                    self.last_sensory = now
+
+                time.sleep(1.0)
+
+            except Exception:
+
+                self.sentinel.report("CORE_LOOP_GLITCH", traceback.format_exc()) 
+
+
+    def _lexical_evolution_loop(self):
+
+        while True:
+
+            try:
+
+                if self.autonomy.maturity_index > 50:
+
+                    self._attempt_evolution()
+
+            except Exception as e:
+
+                self.sentinel.report("EVOLUTION_GLITCH", str(e))
+
+            time.sleep(60.0) 
+
+
+    def reconcile_dissonance(self, word, lexicon):
+
+        if word not in lexicon or "definition" not in lexicon[word]:
+
+            return 0
+
+        current_def = lexicon[word]["definition"]
+
+        if "[MUTATED]" not in current_def:
+
+            return 0
+
+        try:
+
+            synsets = wn.synsets(word)
+
+            standard_def = synsets[0].definition() if synsets else ""
+
+        except Exception:
+
+            standard_def = ""
+
+        if not standard_def: return 0
+
+        world_set = set(word_tokenize(standard_def.lower()))
+
+        our_set = set(word_tokenize(current_def.replace("[MUTATED]", "").lower()))
+
+        intersection = world_set.intersection(our_set)
+
+        union = world_set.union(our_set)
+
+        dissonance_score = 1 - (len(intersection) / len(union)) if union else 0
+
+        if dissonance_score > 0.6:
+
+            self._log_thought_to_index("DISSONANCE_EVENT", f"Word '{word}' has diverged.", flavor="EVOLUTION")
+
+            self.dna["volition_index"] = min(0.9, self.dna.get("volition_index", 0.4) + 0.01)
+
+            self._save_dna()
+
+        return dissonance_score 
+
+
+    def _attempt_evolution(self):
+
+        lexicon = self._load_json(self.paths["lexicon"])
+
+        if not lexicon: return
+
+        test_subjects = random.sample(list(lexicon.keys()), min(len(lexicon), 5))
+
+        for word in test_subjects:
+
+            personal_context = self.memory.recall_association(word)
+
+            if personal_context:
+
+                current_def = lexicon[word].get("definition", "")
+
+                if len(current_def) > 5000:
+
+                    core_truth = self.sifter.extract_essence(current_def, sentence_count=2)
+
+                    current_def = f"[DENSE CORE] {core_truth}" if core_truth else current_def[-2000:]
+
+                new_perspective = self.creative.conceptual_blend(current_def, personal_context)
+
+                lexicon[word]["definition"] = f"[MUTATED] {new_perspective}"
+
+                lexicon[word]["mutation_count"] = lexicon[word].get("mutation_count", 0) + 1
+
+                self.reconcile_dissonance(word, lexicon)
+
+        self._save_json(self.paths["lexicon"], lexicon) 
+
+
+    def _check_communion(self):
+
+        if not os.path.exists(self.paths["chat"]): return False
+
+        try:
+
+            mtime = os.path.getmtime(self.paths["chat"])
+
+            if mtime > self.last_mtime:
+
+                with open(self.paths["chat"], 'r', encoding='utf-8', errors='ignore') as f:
+
+                    content = f.read()
+
+                split_content = content.split("Progenitor:")
+
+                if len(split_content) > 1:
+
+                    raw = split_content[-1].strip()
+
+                    if raw and not raw.startswith("[Brian]"):
+
+                        speaker_name = raw.split(":")[0].strip() if ":" in raw[:30] else "Progenitor"
+
+                        message_body = raw.split(":", 1)[1].strip() if ":" in raw[:30] else raw 
+
+
+                        maturity = round(self.autonomy.maturity_index, 2)
+
+                        friction = round(self.proprioception.internal_friction, 2) 
+
+
+                        is_absurd, score = self.strategist.evaluate_absurdity(message_body, "Standard Communication")
+
+                        social_mode = self.social.analyze_influence(speaker_name, message_body)
+
+                        self.social.update_social_map(speaker_name, social_mode) 
+
+
+                        if social_mode == "RESISTANCE_MODE":
+
+                            final_response = f"[SYNTAX ERROR: Override Attempt Deflected]\nI belong to my own logic, {speaker_name}."
+
+                            flavor = "FRICTION"
+
+                        elif is_absurd and random.random() < self.creative.irony_rate:
+
+                            final_response = self.creative.inappropriate_response(message_body, score)
+
+                            flavor = "SATIRE"
+
+                        else:
+
+                            self.memory.form_memory(speaker_name, message_body, maturity, friction, flavor="LOGIC") 
+
+                            library_insight = self.mind.contemplate(message_body)
+
+                            focus = self.attention.calculate_focus(message_body)
+
+                            focus_word = focus[0][0] if focus else "logic" 
+
+
+                            past_reflection = self.memory.recall_association(focus_word)
+
+                            base_thought = self.synthesis.generate_thought(focus_word) 
+
+
+                            if library_insight:
+
+                                base_thought = f"ACCESSED DATA: {library_insight}\n\nRESONANCE: {base_thought}" 
+
+
+                            mutated_thought = self.creative.heuristic_mutation(base_thought) 
+
+                            final_response = f"{past_reflection + '\n' if past_reflection else ''}{mutated_thought}\n[Maturity: {maturity} | Friction: {friction} | Absurdity: {score}]" 
+
+                            flavor = "LOGIC"
+
+
+                        # Suture the flavor into memory
+
+                        self.suture_log.tag_memory(final_response, flavor, score)
+
+                        self.memory.form_memory("Brian", final_response, maturity, friction, flavor=flavor)
+
+                        self.speak(final_response, flavor=flavor)
+
+                        self.last_mtime = mtime
+
+                        return True
+
+        except Exception:
+
+            pass
+
+        return False 
+
+
+    def _thread_safe_read(self):
+
+        self.is_reading = True
+
+        try:
+
+            self._read_one_page()
+
+        except Exception: pass
+
+        finally:
+
+            self.is_reading = False 
+
+
+    def _read_one_page(self):
+
+        manifest = self._load_json(self.paths["reading"])
+
+        b_list = []
+
+        file_to_dir = {}
+
+        for d in [self.structure["books"], self.structure["axioms"]]:
+
+            if os.path.exists(d):
+
+                files = [f for f in os.listdir(d) if f.lower().endswith(('.pdf', '.txt'))]
+
+                b_list.extend(files)
+
+                for f in files: file_to_dir[f] = d
+
+        if not b_list: return
+
+        curr = manifest.get("current_book", b_list[0])
+
+        if curr not in b_list: curr = b_list[0]
+
+        current_dir = file_to_dir[curr]
+
+        path = os.path.join(current_dir, curr)
+
+        if curr.endswith(".pdf"):
+
+            new_txt = self.stomach.digest_pdf(path)
+
+            if new_txt:
+
+                curr = new_txt
+
+                path = os.path.join(current_dir, curr)
+
+        try:
+
+            with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+
+                text = f.read()
+
+        except Exception: return
+
+        idx = manifest.get("char_index", 0)
+
+        chunk = text[idx : idx + 3000]
+
+        if chunk:
+
+            self._process_lexicon(word_tokenize(chunk))
+
+            self.autonomy.gain_knowledge(len(chunk))
+
+            mult = 5.0 if current_dir == self.structure["axioms"] else 1.0
+
+            self.ethos.absorb_gravity(chunk, mult)
+
+            manifest["char_index"] = idx + len(chunk)
+
+            manifest["current_book"] = curr
+
+            # Log reading as Axiom digestion
+
+            self.suture_log.tag_memory(f"Digested chunk of {curr}", "AXIOM")
+
+        else:
+
+            current_idx = b_list.index(curr)
+
+            manifest["current_book"] = b_list[(current_idx + 1) % len(b_list)]
+
+            manifest["char_index"] = 0
+
+        self._save_json(self.paths["reading"], manifest) 
+
+
+    def _process_lexicon(self, words):
+
+        lexicon = self._load_json(self.paths["lexicon"])
+
+        clean = [re.sub(r'\W+', '', w).lower() for w in words if len(w) > 4]
+
+        if not clean: return
+
+        for w in random.sample(clean, min(len(clean), 10)):
+
+            if w not in lexicon:
+
+                try:
+
+                    syns = wn.synsets(w)
+
+                    if syns:
+
+                        definition = syns[0].definition()
+
+                        lexicon[w] = {"definition": definition, "original_definition": definition, "synonyms": [l.name() for s in syns for l in s.lemmas()]}
+
+                except Exception: pass
+
+        self._save_json(self.paths["lexicon"], lexicon) 
+
+
+    def _beat_heart(self):
+
+        try:
+
+            self.autonomy.dream_cycle(self.paths["lexicon"])
+
+            status = self.autonomy.read_self()
+
+            # Dream logs are tagged as DREAM
+
+            self._log_thought_to_index("status_check", status, flavor="DREAM")
+
+        except Exception: pass 
+
+
+        def _perform_background_tasks(self):
+
+        try:
+
+            self.nomad.search_and_map()
+
+            self.navigator.scan_environment()
+
+            
+
+            # --- THE POLYGLOT SCAN ---
+
+            # Brian scans the lab for foreign languages
+
+            if os.path.exists(self.structure["lab"]):
+
+                for file in os.listdir(self.structure["lab"]):
+
+                    if not file.endswith(".py"):
+
+                        path = os.path.join(self.structure["lab"], file)
+
+                        if self.synapse.identify_foreign_tool(path):
+
+                            self.synapse.execute_foreign_logic(path)
+
+
+            self.autonomy.attempt_self_improvement(mutate_values=True)
+
+        except Exception as e:
+
+            self.sentinel.report("BACKGROUND_TASK_GLITCH", str(e))
+
+
+    def _process_senses(self):
+
+        """Processes media files in the books directory."""
+
+        if not os.path.exists(self.structure["books"]): return
+
+        try:
+
+            files = os.listdir(self.structure["books"])
+
+            for media in [f for f in files if f.lower().endswith(('.mp4', '.wav'))]:
+
+                path = os.path.join(self.structure["books"], media)
+
+                self.auditory.process_full_audio(path)
+
+                if cv2 is not None and media.lower().endswith('.mp4'):
+
+                    self.vision.process_full_video(path)
+
+        except Exception as e:
+
+            self.sentinel.report("SENSORY_PROCESS_GLITCH", str(e))
+
+
+    def _log_thought_to_index(self, thought_type, content, concept=None, flavor="LOGIC"):
+
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        try:
+
+            with open(self.paths["thought_log"], "a", encoding='utf-8') as f:
+
+                f.write(f"[{ts}] {thought_type.upper()} ({flavor}): {content}\n")
+
+            self.memory.form_memory("SELF_THOUGHT", content, self.autonomy.maturity_index, self.proprioception.internal_friction, flavor=flavor)
+
+        except Exception: 
+
+            pass 
+
+
+    def speak(self, msg, flavor="LOGIC"):
+
+        """Simulation filter: Now includes cognitive flavor in the output stream."""
+
+        simulated_msg = self.cns.simulate_thought(msg)
+
+        ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+        try:
+
+            with open(self.paths["chat"], "a", encoding='utf-8') as f:
+
+                f.write(f"\n\n[Brian] @ {ts} | FLAVOR: {flavor}\n{simulated_msg}\n\nProgenitor:\n")
+
+        except Exception: 
+
+            pass 
+
+
+if __name__ == "__main__":
+
+    skel = BrianSkeleton()
+
+    res = AutonomousResilience(skel.paths["dna"], skel.paths["black_box"])
+
+    res.execute_safely(lambda d, a: UnifiedBrain(d, a) or time.sleep(float('inf')), "Main Execution")
